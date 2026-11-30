@@ -399,6 +399,24 @@ dependencies - users must manually 'build jar' first.
     <target name="run.xalan-extension-test" >
         <!--<antcall target="run.xalan-extension-test.gump"/>-->
         <antcall target="run.xalan-extension-test.normal"/>
+        <antcall target="run.xalan-extension-test.transfact"/>
+    </target>
+
+    <!-- Same as .normal, but with -Dsysprop.transfact=<factory class> also set
+         as the javax.xml.transform.TransformerFactory system property (e.g. to run
+         the extensions tests under xsltc). -->
+    <target name="run.xalan-extension-test.transfact" if="sysprop.transfact">
+        <xalantest test="${testClass}"
+            testType="${testType}"
+            classpathref="${xalantest.classpathref}"
+            bootclasspathref="boot.class.path"
+            fork="${fork-tests}"
+            failonerror="${fail-on-error}" >
+            <sysproperty key="org.apache.xalan.extensions.bsf.BSFManager"
+                         value="${sysprop.BSFManager}" />
+            <sysproperty key="javax.xml.transform.TransformerFactory"
+                         value="${sysprop.transfact}" />
+        </xalantest>
     </target>
 
     <target name="run.xalan-extension-test.gump" if="gump">
@@ -413,7 +431,7 @@ dependencies - users must manually 'build jar' first.
         </xalantest>
     </target>
 
-    <target name="run.xalan-extension-test.normal">
+    <target name="run.xalan-extension-test.normal" unless="sysprop.transfact">
         <xalantest test="${testClass}"
             testType="${testType}"
             classpathref="${xalantest.classpathref}"
@@ -762,11 +780,19 @@ dependencies - users must manually 'build jar' first.
         <echo message="If you got ClassNotFound, did you 'build bugzilla.classes' first?" />
     </target>
 
-    <target name="jira" description="Run all Jira Testlets and tests to regress bugs"
+    <target name="jira" description="Run all Jira Testlets and tests to regress bugs. Uses the interpretive processor; pass -Djira.xsltc=true to use xsltc"
         depends="init.test">
         <echo message="Executing Xalan Jira Testlets and tests to regress bugs" />
         <property name="testClass" value="org.apache.qetest.xsl.JiraTestletDriver" />
         <property name="testType" value="jira." />
+        <!-- With -Djira.xsltc=true, explicitly set the TransformerFactory
+             property to use xsltc. Otherwise sysprop.transfact stays unset
+             and the JVM default (interpretive Xalan) is used. The property
+             is inherited by the antcall below. -->
+        <condition property="sysprop.transfact"
+                   value="org.apache.xalan.xsltc.trax.TransformerFactoryImpl">
+            <istrue value="${jira.xsltc}" />
+        </condition>
         <antcall target="run.xalantest">
             <param name="xalantest.classpathref" value="jira.class.path" />
         </antcall>
