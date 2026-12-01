@@ -793,6 +793,13 @@ dependencies - users must manually 'build jar' first.
                    value="org.apache.xalan.xsltc.trax.TransformerFactoryImpl">
             <istrue value="${jira.xsltc}" />
         </condition>
+        <!-- xsltc may legitimately pick different namespace prefixes than the
+             interpretive processor (e.g. ns0:foo vs a default namespace), so
+             compare by expanded name, as conf.xsltc and accept.xsltc do. -->
+        <condition property="jira.fileChecker"
+                   value="org.apache.qetest.xsl.XHTFileCheckServiceXSLTC">
+            <istrue value="${jira.xsltc}" />
+        </condition>
         <antcall target="run.xalantest">
             <param name="xalantest.classpathref" value="jira.class.path" />
         </antcall>
