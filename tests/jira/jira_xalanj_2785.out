@@ -1,0 +1,5 @@
+<wobble xmlns="http://www.example.com/schema/wibble/1">
+<inner>
+<event/>
+</inner>
+</wobble>
