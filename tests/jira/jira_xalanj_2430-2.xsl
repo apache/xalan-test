@@ -1,0 +1,12 @@
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version='1.0'>
+
+  <xsl:variable name='countInfo'>
+    <xsl:variable name='someElement'/>
+    <xsl:value-of select='$someElement'/>
+  </xsl:variable>
+
+  <xsl:template match='/'>
+    <out><xsl:value-of select='$countInfo'/></out>
+  </xsl:template>
+
+</xsl:stylesheet>

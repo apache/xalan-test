@@ -1,0 +1,3 @@
+<ns1:outer xmlns:ns1="http://foo/ns1">
+  <ns2:inner xmlns:ns2="http://bar/ns2">InputContent</ns2:inner>
+</ns1:outer>
